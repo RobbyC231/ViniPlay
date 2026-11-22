@@ -14,7 +14,7 @@ RUN apt-get update && \
     curl \
     gnupg \
     python3-setuptools && \
-    curl -fsSL https://deb.nodesource.com/setup_18.x | bash - && \
+    curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && \
     apt-get install -y nodejs && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
@@ -56,7 +56,7 @@ RUN apt-get update && \
     mesa-va-drivers && \
     curl -s https://repo.jellyfin.org/ubuntu/jellyfin_team.gpg.key | gpg --dearmor | tee /usr/share/keyrings/jellyfin.gpg >/dev/null && \
     echo "deb [arch=${TARGETARCH} signed-by=/usr/share/keyrings/jellyfin.gpg] https://repo.jellyfin.org/ubuntu noble main" > /etc/apt/sources.list.d/jellyfin.list && \
-    curl -fsSL https://deb.nodesource.com/setup_18.x | bash - && \
+    curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && \
     apt-get install -y --no-install-recommends \
     jellyfin-ffmpeg7 \
     nodejs && \
@@ -65,6 +65,9 @@ RUN apt-get update && \
     ln -s /usr/lib/jellyfin-ffmpeg/ffprobe /usr/bin/ffprobe && \
     ln -s /usr/lib/jellyfin-ffmpeg/vainfo /usr/bin/vainfo && \
     # Clean up apt caches to reduce final image size
+    # Fork: npm is only needed to install deps in the builder stage. Its bundled
+    # packages carry CVEs, so the runtime image drops it and runs node directly.
+    rm -rf /usr/lib/node_modules/npm /usr/bin/npm /usr/bin/npx /usr/bin/corepack && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
@@ -82,5 +85,5 @@ RUN mkdir -p /data /dvr
 VOLUME /data
 VOLUME /dvr
 
-# Define the command to run your application
-CMD [ "npm", "start" ]
+# Fork: node directly (same as `npm start`); npm is not in the runtime image.
+CMD [ "node", "server.js" ]
