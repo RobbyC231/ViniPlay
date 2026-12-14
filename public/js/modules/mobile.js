@@ -34,7 +34,8 @@ export function initMobile() {
  *  - oscillated at the bottom of the list: collapsing grows the scroller, the browser
  *    clamps scrollTop, that reads as an upward scroll and re-shows the header, forever;
  *  - reacted to 1px of upward jitter and to horizontal pans of the timeline;
- *  - could hide the header while the search box or its results were in use.
+ *  - could hide the header while the search box, its results or a pick list were in use
+ *    (upstream closes open pick lists on collapse; we keep the header instead).
  *
  * The visible motion is now a compositor-only transform (see mobile.css). State stays
  * in the upstream `header-collapsed` class on #app-container, which ui.js clears on
@@ -63,11 +64,14 @@ function setupAutoHideHeader() {
         settleUntil = performance.now() + TOGGLE_SETTLE_MS;
     };
 
-    // The header must stay put while the user is typing in or picking from it.
+    // The header must stay put while the user is typing in or picking from it,
+    // including the source/group pick-list panels that drop down from it.
+    const picklists = guideHeader.querySelectorAll('#source-filter-panel, #group-filter-panel');
     const headerInUse = () =>
         mainHeader.contains(document.activeElement) ||
         guideHeader.contains(document.activeElement) ||
-        (results && !results.classList.contains('hidden'));
+        (results && !results.classList.contains('hidden')) ||
+        [...picklists].some((panel) => !panel.classList.contains('hidden'));
 
     root.addEventListener('focusin', (e) => {
         if (guideHeader.contains(e.target) || mainHeader.contains(e.target)) setCollapsed(false);
