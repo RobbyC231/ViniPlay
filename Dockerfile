@@ -48,7 +48,10 @@ ENV LD_LIBRARY_PATH=/usr/lib/jellyfin-ffmpeg/lib
 # MODIFIED: Added mesa-va-drivers and vainfo for Intel QSV / VA-API hardware acceleration.
 # Use jellyfin's ffmpeg as it's purpose built for hw transcode and has the necessary
 # libraries included for Intel QSV.
+# Fork: upgrade the base image's packages too, so a rebuild picks up Ubuntu security
+# fixes (e.g. libc) that the pinned ubuntu:24.04 tag does not have yet.
 RUN apt-get update && \
+    apt-get upgrade -y --no-install-recommends && \
     apt-get install -y --no-install-recommends \
     curl \
     gnupg \
